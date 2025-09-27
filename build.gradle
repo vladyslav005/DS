@@ -32,15 +32,53 @@ ext {
 
 }
 
+subprojects {
+    apply plugin: 'java'
+
+    dependencies {
+        // Logging available everywhere
+        implementation 'org.slf4j:slf4j-api:2.0.16'
+        implementation 'org.slf4j:slf4j-ext:2.0.16'
+        runtimeOnly 'ch.qos.logback:logback-classic:1.5.6'
+
+        // Lombok
+        compileOnly 'org.projectlombok:lombok:1.18.34'
+        annotationProcessor 'org.projectlombok:lombok:1.18.34'
+
+        // Testing
+        testImplementation platform('org.junit:junit-bom:5.10.0')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+
+
+
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
+
+        implementation "io.grpc:grpc-protobuf:${grpcVersion}"
+        implementation "io.grpc:grpc-stub:${grpcVersion}"
+    }
+
+    test {
+        useJUnitPlatform()
+    }
+}
+
+
 dependencies {
     implementation 'io.grpc:grpc-services'
     implementation 'org.springframework.boot:spring-boot-starter'
-	compileOnly 'org.projectlombok:lombok'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 //	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
-	annotationProcessor 'org.projectlombok:lombok'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+
+
+    compileOnly 'org.projectlombok:lombok:1.18.32'
+    annotationProcessor 'org.projectlombok:lombok:1.18.32'
+    implementation 'org.slf4j:slf4j-api:2.0.16'
+    implementation 'org.slf4j:slf4j-ext:2.0.16'
+    runtimeOnly 'ch.qos.logback:logback-classic:1.5.6'
 }
 
 dependencyManagement {

@@ -9,13 +9,12 @@ import java.util.concurrent.Semaphore;
 public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
     // map lockId -> semaphore(1) that represents the lock
     private final ConcurrentHashMap<String, Semaphore> locks = new ConcurrentHashMap<>();
-    private final LockServer server;
+    private final LockServiceServer server;
 
 
-    public LockServiceImpl(LockServer server) {
+    public LockServiceImpl(LockServiceServer server) {
         this.server = server;
     }
-
 
     @Override
     public void acquire(LockProto.AcquireRequest req, StreamObserver<LockProto.AcquireResponse> responseObserver) {
@@ -39,19 +38,18 @@ public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
         System.out.printf("release lock %s\n", req.getLockId());
         String lockId = req.getLockId();
         Semaphore sem = locks.get(lockId);
+
         if (sem == null) {
             responseObserver.onNext(LockProto.ReleaseResponse.newBuilder().setSuccess(false).build());
             responseObserver.onCompleted();
             return;
         }
 
-
 // Only release if the lock is currently held (availablePermits == 0)
         if (sem.availablePermits() == 0) {
             sem.release();
             responseObserver.onNext(LockProto.ReleaseResponse.newBuilder().setSuccess(true).build());
             responseObserver.onCompleted();
-
 
 // optional cleanup: remove semaphore when unlocked and nobody queued
             if (!sem.hasQueuedThreads() && sem.availablePermits() > 0) {

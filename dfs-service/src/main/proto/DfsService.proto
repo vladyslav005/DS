@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package dfs;
+
+option java_package = "com.dfs.dfs";
+option java_outer_classname = "DfsProto";
+
+service DfsService {
+  rpc Dir (DirRequest) returns (DirResponse);
+  rpc Mkdir (MkdirRequest) returns (MkdirResponse);
+  rpc Rmdir (RmdirRequest) returns (RmdirResponse);
+  rpc Get (GetRequest) returns (GetResponse);
+  rpc Put (PutRequest) returns (PutResponse);
+  rpc Delete (DeleteRequest) returns (DeleteResponse);
+  rpc Stop (StopRequest) returns (StopResponse);
+}
+
+
+message DirRequest {
+  string path = 1; // Full DFS path ending with '/'
+}
+
+message DirResponse {
+  repeated string entries = 1; // Directory content (empty if none)
+  bool error = 2;              // true if there was an error
+}
+
+message MkdirRequest {
+  string path = 1; // Full DFS path ending with '/'
+}
+
+message MkdirResponse {
+  bool success = 1; // True if created, false otherwise
+}
+
+message RmdirRequest {
+  string path = 1; // Full DFS path ending with '/'
+}
+
+message RmdirResponse {
+  bool success = 1; // True if removed, false otherwise
+}
+
+message GetRequest {
+  string path = 1; // Full DFS path to file
+}
+
+message GetResponse {
+  string content = 1; // File content (empty or omitted if null)
+  bool error = 2;     // true if there was an error
+}
+
+message PutRequest {
+  string path = 1; // file path, must not end with '/'
+  bytes data = 2;  // cannot be null
+}
+message PutResponse {
+  bool success = 1;
+}
+
+message DeleteRequest {
+  string path = 1; // file path, must not end with '/'
+}
+message DeleteResponse {
+  bool success = 1;
+}
+
+message StopRequest {}
+message StopResponse { bool success = 1; }
