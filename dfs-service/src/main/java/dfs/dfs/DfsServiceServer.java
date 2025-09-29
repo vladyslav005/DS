@@ -11,13 +11,11 @@ public class DfsServiceServer {
     private final int port;
     private final Server server;
 
-    public DfsServiceServer(int port) {
+    public DfsServiceServer(int port, String extentServiceAddress, String lockServiceAddress) {
         this.port = port;
         this.server = ServerBuilder.forPort(port)
-                .addService(new DfsServiceImplementation(this))
+                .addService(new DfsServiceImplementation(this, extentServiceAddress, lockServiceAddress))
                 .build();
-
-
     }
 
 
@@ -49,12 +47,14 @@ public class DfsServiceServer {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 1) {
-            System.err.println("Usage: java -jar dfs-service.jar <port>");
+        if (args.length != 3) {
+            System.err.println("Usage: java -jar dfs-service.jar <port> <host:port> <host:port>");
             System.exit(1);
         }
         int port = Integer.parseInt(args[0]);
-        DfsServiceServer s = new DfsServiceServer(port);
+        String extentServiceAddress = args[1];
+        String lockServiceAddress = args[2];
+        DfsServiceServer s = new DfsServiceServer(port, extentServiceAddress, lockServiceAddress);
         s.start();
         s.blockUntilShutdown();
     }

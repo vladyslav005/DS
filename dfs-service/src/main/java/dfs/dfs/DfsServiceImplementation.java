@@ -23,21 +23,28 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
     private final ExtentServiceGrpc.ExtentServiceBlockingStub extentStub;
 
 
-    public DfsServiceImplementation(DfsServiceServer server) {
+    public DfsServiceImplementation(DfsServiceServer server, String extentServiceAddress, String lockServiceAddress) {
         this.server = server;
 
-        ManagedChannel lockChannel = ManagedChannelBuilder.forAddress("localhost", 50051)
+        String[] lockAddrList = lockServiceAddress.split(":");
+        String[] extentAddrList = extentServiceAddress.split(":");
+
+
+        ManagedChannel lockChannel = ManagedChannelBuilder
+                .forAddress(lockAddrList[0], Integer.parseInt(lockAddrList[1]))
                 .usePlaintext()
                 .build();
 
         this.lockStub = LockServiceGrpc.newBlockingStub(lockChannel);
 
-        ManagedChannel extentChannel = ManagedChannelBuilder.forAddress("localhost", 50052)
+        ManagedChannel extentChannel = ManagedChannelBuilder
+                .forAddress(extentAddrList[0], Integer.parseInt(extentAddrList[1]))
                 .usePlaintext()
                 .build();
        this.extentStub = ExtentServiceGrpc.newBlockingStub(extentChannel);
 
     }
+
 
 
     @Override
