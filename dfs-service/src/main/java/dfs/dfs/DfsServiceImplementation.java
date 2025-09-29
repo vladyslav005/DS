@@ -146,7 +146,39 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
         responseObserver.onCompleted();
     }
 
+    @Override
+    public void get(DfsServiceOuterClass.GetRequest request, StreamObserver<DfsServiceOuterClass.GetResponse> responseObserver) {
+        try {
+            LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
+                    LockServiceOuterClass.AcquireRequest.newBuilder()
+                            .setLockId(request.getFileName())
+                            .build());
 
+            if (request.getFileName().endsWith("/"))
+                throw new RuntimeException("FileName cannot end with '/'");
+
+            ExtentServiceOuterClass.GetResponse getResponse = this.extentStub.get(ExtentServiceOuterClass.GetRequest.newBuilder()
+                    .setFileName(request.getFileName())
+                    .build());
+
+            if (!getResponse.hasFileData())
+                throw new RuntimeException("File not found");
+
+            DfsServiceOuterClass.GetResponse dfsGetResponse = DfsServiceOuterClass.GetResponse.newBuilder()
+                    .setFileData(getResponse.getFileData())
+                    .build();
+
+            responseObserver.onNext(dfsGetResponse);
+        } catch (Exception e) {
+            responseObserver.onNext(DfsServiceOuterClass.GetResponse.newBuilder().build());
+        } finally {
+            LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
+                    setLockId(request.getFileName())
+                    .build());
+        }
+
+        responseObserver.onCompleted();
+    }
 
     @Override
     public void stop(DfsServiceOuterClass.StopRequest request, StreamObserver<DfsServiceOuterClass.StopResponse> responseObserver) {
