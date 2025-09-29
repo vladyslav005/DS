@@ -13,10 +13,10 @@ public class ExtentServiceServer {
     private final int port;
     private final Server server;
 
-    public ExtentServiceServer(int port) {
+    public ExtentServiceServer(int port, String rootPath) {
         this.port = port;
         this.server = ServerBuilder.forPort(port)
-                .addService(new ExtentServiceImpl(this))
+                .addService(new ExtentServiceImpl(this, rootPath))
                 .build();
     }
 
@@ -47,13 +47,14 @@ public class ExtentServiceServer {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 1) {
-            log.info("Usage: java -jar extent-service.jar <port>");
+        if (args.length != 2) {
+            log.info("Usage: java -jar extent-service.jar <port> <root>");
             System.exit(1);
         }
 
         int port = Integer.parseInt(args[0]);
-        ExtentServiceServer s = new ExtentServiceServer(port);
+        String rootPath = args[1];
+        ExtentServiceServer s = new ExtentServiceServer(port, rootPath);
         s.start();
         s.blockUntilShutdown();
     }

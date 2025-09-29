@@ -18,10 +18,11 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
 
     private final ExtentServiceServer server;
 
-    private final Path root = Paths.get("/home/vladik/dfs-extent-root");
+    private final Path root;
 
-    public ExtentServiceImpl(ExtentServiceServer server) {
+    public ExtentServiceImpl(ExtentServiceServer server, String rootPath) {
         this.server = server;
+        this.root = Paths.get(rootPath);
     }
 
     private Path resolvePath(String dfsPath) {
