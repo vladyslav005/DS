@@ -74,7 +74,7 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
 
         log.info("realPath={}", realPath);
         try {
-            if (req.getFileData().isEmpty() && Files.exists(realPath)) {
+            if (!req.hasFileData() && Files.exists(realPath)) {
                 // delete
                 boolean success = Files.deleteIfExists(realPath);
                 responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(success).build());
@@ -95,7 +95,7 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
 //                });
 
                 responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(true).build());
-            } else if (!Files.exists(realPath) && req.hasFileData()) {
+            } else if (req.hasFileData()) {
                 // create/write file
                 Files.createDirectories(realPath.getParent());
                 Files.write(realPath, req.getFileData().toByteArray(),
