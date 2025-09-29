@@ -3,6 +3,7 @@ package dfs.dfs;
 import dfs.extent.ExtentServiceGrpc;
 import dfs.extent.ExtentServiceOuterClass;
 import dfs.lock.LockServiceGrpc;
+import dfs.lock.LockServiceOuterClass;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import io.grpc.stub.StreamObserver;
@@ -42,7 +43,13 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
     public void dir(DfsServiceOuterClass.DirRequest request, StreamObserver<DfsServiceOuterClass.DirResponse> responseObserver) {
         log.info("dir request:{}", request.getDirectoryName());
 
+        LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
+                LockServiceOuterClass.AcquireRequest.newBuilder()
+                        .setLockId(request.getDirectoryName())
+                        .build());
+
         try {
+
             if (!request.getDirectoryName().endsWith("/")) {
                 throw new RuntimeException("Directory name must end with '/'");
             }
@@ -65,6 +72,10 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
         } catch (Exception e) {
             responseObserver.onNext(DfsServiceOuterClass.DirResponse.newBuilder().setSuccess(false).build());
         }
+
+        LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
+                setLockId(request.getDirectoryName())
+                .build());
 
         responseObserver.onCompleted();
     }
