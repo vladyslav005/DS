@@ -45,8 +45,6 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
 
     }
 
-
-
     @Override
     public void dir(DfsServiceOuterClass.DirRequest request, StreamObserver<DfsServiceOuterClass.DirResponse> responseObserver) {
         log.info("dir request:{}", request.getDirectoryName());
@@ -83,11 +81,9 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
                     .build());
         }
 
-
         responseObserver.onCompleted();
     }
 
-    //TODO : is lock needed ???
     @Override
     public void mkdir(DfsServiceOuterClass.MkdirRequest request, StreamObserver<DfsServiceOuterClass.MkdirResponse> responseObserver) {
         log.info("mkdir request:{}", request.getDirectoryName());

@@ -34,17 +34,8 @@ protobuf {
     }
 }
 
-//sourceSets {
-//    main {
-//        java {
-//            srcDirs += 'build/generated/source/proto/main/java'
-//            srcDirs += 'build/generated/source/proto/main/grpc'
-//        }
-//    }
-//}
-
 application {
-    mainClass = 'com.dfs.lock.LockServer'
+    mainClass = 'dfs.lock.LockServiceServer'
 }
 
 test {
