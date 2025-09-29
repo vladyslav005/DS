@@ -216,6 +216,41 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
     }
 
     @Override
+    public void delete(DfsServiceOuterClass.DeleteRequest request, StreamObserver<DfsServiceOuterClass.DeleteResponse> responseObserver) {
+        log.info("delete request:{}", request.getFileName());
+
+        try {
+            LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
+                    LockServiceOuterClass.AcquireRequest.newBuilder()
+                            .setLockId(request.getFileName())
+                            .build());
+
+            if (request.getFileName().endsWith("/"))
+                throw new RuntimeException("File name can't end with '/'");
+
+            ExtentServiceOuterClass.PutResponse putResponse = extentStub.put(
+                    ExtentServiceOuterClass.PutRequest.newBuilder()
+                            .setFileName(request.getFileName())
+                            .build()
+            );
+
+            DfsServiceOuterClass.DeleteResponse response = DfsServiceOuterClass.DeleteResponse.newBuilder()
+                    .setSuccess(putResponse.getSuccess())
+                    .build();
+
+            responseObserver.onNext(response);
+        } catch (Exception e) {
+            responseObserver.onNext(DfsServiceOuterClass.DeleteResponse.newBuilder().setSuccess(false).build());
+        } finally {
+            LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
+                    setLockId(request.getFileName())
+                    .build());
+        }
+
+        responseObserver.onCompleted();
+    }
+
+    @Override
     public void stop(DfsServiceOuterClass.StopRequest request, StreamObserver<DfsServiceOuterClass.StopResponse> responseObserver) {
         new Thread(() -> {
             try {
