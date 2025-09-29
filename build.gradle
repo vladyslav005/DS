@@ -1,8 +1,11 @@
 plugins {
 	id 'java'
+    id 'application'
 	id 'org.springframework.boot' version '3.5.6'
 	id 'io.spring.dependency-management' version '1.1.7'
     id 'com.google.protobuf' version '0.9.5'
+    id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
+
 }
 
 group = 'com.dfs'
@@ -29,11 +32,16 @@ ext {
     set('springGrpcVersion', "0.11.0")
     grpcVersion = '1.75.0'
     protobufVersion = '3.25.8'
-
 }
 
 subprojects {
     apply plugin: 'java'
+    apply plugin: 'application'
+    apply plugin: 'com.github.johnrengelman.shadow'
+
+    repositories {
+        mavenCentral()
+    }
 
     dependencies {
         // Logging available everywhere
@@ -49,8 +57,6 @@ subprojects {
         testImplementation platform('org.junit:junit-bom:5.10.0')
         testImplementation 'org.junit.jupiter:junit-jupiter'
 
-
-
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
         implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
 
@@ -58,11 +64,18 @@ subprojects {
         implementation "io.grpc:grpc-stub:${grpcVersion}"
     }
 
+    jar {
+        manifest {
+            attributes(
+                    'Main-Class': application.mainClass
+            )
+        }
+    }
+
     test {
         useJUnitPlatform()
     }
 }
-
 
 dependencies {
     implementation 'io.grpc:grpc-services'
@@ -104,6 +117,10 @@ protobuf {
         }
     }
 }
+
+
+
+
 
 tasks.named('test') {
 	useJUnitPlatform()
