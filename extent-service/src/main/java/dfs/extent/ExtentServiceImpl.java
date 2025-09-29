@@ -78,7 +78,7 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
                 // delete
                 boolean success = Files.deleteIfExists(realPath);
                 responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(success).build());
-            } else if (req.getFileName().endsWith("/")) {
+            } else if (req.getFileName().endsWith("/") && req.hasFileData()) {
                 // create directory
                 Files.createDirectory(realPath);
 
@@ -95,12 +95,14 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
 //                });
 
                 responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(true).build());
-            } else {
+            } else if (!Files.exists(realPath) && req.hasFileData()) {
                 // create/write file
                 Files.createDirectories(realPath.getParent());
                 Files.write(realPath, req.getFileData().toByteArray(),
                         StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
                 responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(true).build());
+            } else {
+                responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(false).build());
             }
         } catch (IOException e) {
             responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(false).build());

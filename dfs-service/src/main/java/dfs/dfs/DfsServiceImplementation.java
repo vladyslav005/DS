@@ -44,12 +44,12 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
     public void dir(DfsServiceOuterClass.DirRequest request, StreamObserver<DfsServiceOuterClass.DirResponse> responseObserver) {
         log.info("dir request:{}", request.getDirectoryName());
 
-        LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
-                LockServiceOuterClass.AcquireRequest.newBuilder()
-                        .setLockId(request.getDirectoryName())
-                        .build());
-
         try {
+            LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
+                    LockServiceOuterClass.AcquireRequest.newBuilder()
+                            .setLockId(request.getDirectoryName())
+                            .build());
+
             if (!request.getDirectoryName().endsWith("/"))
                 throw new RuntimeException("Directory name must end with '/'");
 
@@ -70,11 +70,12 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
             responseObserver.onNext(dirResponse);
         } catch (Exception e) {
             responseObserver.onNext(DfsServiceOuterClass.DirResponse.newBuilder().setSuccess(false).build());
+        } finally {
+            LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
+                    setLockId(request.getDirectoryName())
+                    .build());
         }
 
-        LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
-                setLockId(request.getDirectoryName())
-                .build());
 
         responseObserver.onCompleted();
     }
@@ -85,6 +86,7 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
         log.info("mkdir request:{}", request.getDirectoryName());
 
         try {
+
             if (!request.getDirectoryName().endsWith("/")) {
                 throw new RuntimeException("Directory name must end with '/'");
             }
@@ -103,6 +105,42 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
             responseObserver.onNext(response);
         } catch (Exception e) {
             responseObserver.onNext(DfsServiceOuterClass.MkdirResponse.newBuilder().setSuccess(false).build());
+        }
+
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void rmdir(DfsServiceOuterClass.RmdirRequest request, StreamObserver<DfsServiceOuterClass.RmdirResponse> responseObserver) {
+        log.info("rmdir request:{}", request.getDirectoryName());
+
+        try {
+            LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
+                    LockServiceOuterClass.AcquireRequest.newBuilder()
+                            .setLockId(request.getDirectoryName())
+                            .build());
+
+            if (!request.getDirectoryName().endsWith("/")) {
+                throw new RuntimeException("Directory name must end with '/'");
+            }
+
+            ExtentServiceOuterClass.PutResponse putResponse = extentStub.put(
+                    ExtentServiceOuterClass.PutRequest.newBuilder()
+                            .setFileName(request.getDirectoryName())
+                            .build()
+            );
+
+            DfsServiceOuterClass.RmdirResponse response = DfsServiceOuterClass.RmdirResponse.newBuilder()
+                    .setSuccess(putResponse.getSuccess())
+                    .build();
+
+            responseObserver.onNext(response);
+        } catch (Exception e) {
+            responseObserver.onNext(DfsServiceOuterClass.RmdirResponse.newBuilder().setSuccess(false).build());
+        } finally {
+            LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
+                    setLockId(request.getDirectoryName())
+                    .build());
         }
 
         responseObserver.onCompleted();
