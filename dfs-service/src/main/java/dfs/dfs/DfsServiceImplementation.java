@@ -86,10 +86,8 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
         log.info("mkdir request:{}", request.getDirectoryName());
 
         try {
-
-            if (!request.getDirectoryName().endsWith("/")) {
+            if (!request.getDirectoryName().endsWith("/"))
                 throw new RuntimeException("Directory name must end with '/'");
-            }
 
             ExtentServiceOuterClass.PutResponse putResponse = extentStub.put(
                     ExtentServiceOuterClass.PutRequest.newBuilder()
@@ -120,9 +118,8 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
                             .setLockId(request.getDirectoryName())
                             .build());
 
-            if (!request.getDirectoryName().endsWith("/")) {
+            if (!request.getDirectoryName().endsWith("/"))
                 throw new RuntimeException("Directory name must end with '/'");
-            }
 
             ExtentServiceOuterClass.PutResponse putResponse = extentStub.put(
                     ExtentServiceOuterClass.PutRequest.newBuilder()
@@ -171,6 +168,44 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
             responseObserver.onNext(dfsGetResponse);
         } catch (Exception e) {
             responseObserver.onNext(DfsServiceOuterClass.GetResponse.newBuilder().build());
+        } finally {
+            LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
+                    setLockId(request.getFileName())
+                    .build());
+        }
+
+        responseObserver.onCompleted();
+    }
+
+    @Override
+    public void put(DfsServiceOuterClass.PutRequest request, StreamObserver<DfsServiceOuterClass.PutResponse> responseObserver) {
+        log.info("put request:{}", request.getFileName());
+
+        try {
+            LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
+                    LockServiceOuterClass.AcquireRequest.newBuilder()
+                            .setLockId(request.getFileName())
+                            .build());
+
+            if (request.getFileName().endsWith("/"))
+                throw new RuntimeException("FileName cannot end with '/'");
+            if (!request.hasFileData())
+                throw new RuntimeException("FileData is empty");
+
+            ExtentServiceOuterClass.PutResponse putResponse = extentStub.put(
+                    ExtentServiceOuterClass.PutRequest.newBuilder()
+                            .setFileName(request.getFileName())
+                            .setFileData(request.getFileData())
+                            .build()
+            );
+
+            DfsServiceOuterClass.PutResponse response = DfsServiceOuterClass.PutResponse.newBuilder()
+                    .setSuccess(putResponse.getSuccess())
+                    .build();
+
+            responseObserver.onNext(response);
+        } catch (Exception e) {
+            responseObserver.onNext(DfsServiceOuterClass.PutResponse.newBuilder().setSuccess(false).build());
         } finally {
             LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
                     setLockId(request.getFileName())
