@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -79,7 +80,20 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
                 responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(success).build());
             } else if (req.getFileName().endsWith("/")) {
                 // create directory
-                Files.createDirectories(realPath);
+                Files.createDirectory(realPath);
+
+//                Arrays.stream(req.getFileData().toStringUtf8().split("\\n")).forEach(path -> {
+//                    try {
+//                        Path fullPath = Paths.get(realPath.toString(), path);
+//                        if (path.endsWith("/"))
+//                            Files.createDirectory(fullPath);
+//                        else
+//                            Files.createFile(fullPath);
+//                    } catch (IOException e) {
+//                        throw new RuntimeException(e);
+//                    }
+//                });
+
                 responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(true).build());
             } else {
                 // create/write file

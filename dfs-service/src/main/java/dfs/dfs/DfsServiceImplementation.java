@@ -1,5 +1,6 @@
 package dfs.dfs;
 
+import com.google.protobuf.ByteString;
 import dfs.extent.ExtentServiceGrpc;
 import dfs.extent.ExtentServiceOuterClass;
 import dfs.lock.LockServiceGrpc;
@@ -49,18 +50,16 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
                         .build());
 
         try {
-
-            if (!request.getDirectoryName().endsWith("/")) {
+            if (!request.getDirectoryName().endsWith("/"))
                 throw new RuntimeException("Directory name must end with '/'");
-            }
 
             ExtentServiceOuterClass.GetResponse getResponse = this.extentStub.get(ExtentServiceOuterClass.GetRequest.newBuilder()
                     .setFileName(request.getDirectoryName())
                     .build());
 
-            if (!getResponse.hasFileData()) {
+            if (!getResponse.hasFileData())
                 throw new RuntimeException("DIRECTORY not found");
-            }
+
             List<String> entries = Arrays.asList(getResponse.getFileData().toStringUtf8().split("\\n"));
 
             DfsServiceOuterClass.DirResponse dirResponse = DfsServiceOuterClass.DirResponse.newBuilder()
@@ -80,7 +79,34 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
         responseObserver.onCompleted();
     }
 
+    //TODO : is lock needed ???
+    @Override
+    public void mkdir(DfsServiceOuterClass.MkdirRequest request, StreamObserver<DfsServiceOuterClass.MkdirResponse> responseObserver) {
+        log.info("mkdir request:{}", request.getDirectoryName());
 
+        try {
+            if (!request.getDirectoryName().endsWith("/")) {
+                throw new RuntimeException("Directory name must end with '/'");
+            }
+
+            ExtentServiceOuterClass.PutResponse putResponse = extentStub.put(
+                    ExtentServiceOuterClass.PutRequest.newBuilder()
+                            .setFileName(request.getDirectoryName())
+                            .setFileData(ByteString.copyFrom("DIR".getBytes()))     // non-null marker
+                            .build()
+            );
+
+            DfsServiceOuterClass.MkdirResponse response = DfsServiceOuterClass.MkdirResponse.newBuilder()
+                    .setSuccess(putResponse.getSuccess())
+                    .build();
+
+            responseObserver.onNext(response);
+        } catch (Exception e) {
+            responseObserver.onNext(DfsServiceOuterClass.MkdirResponse.newBuilder().setSuccess(false).build());
+        }
+
+        responseObserver.onCompleted();
+    }
 
     @Override
     public void stop(DfsServiceOuterClass.StopRequest request, StreamObserver<DfsServiceOuterClass.StopResponse> responseObserver) {
