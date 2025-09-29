@@ -1,32 +1,32 @@
 syntax = "proto3";
 
-package extent;
-
-option java_package = "com.dfs.extent";
-option java_outer_classname = "ExtentProto";
+package dfs.extent;
 
 service ExtentService {
-  rpc Get (GetRequest) returns (GetResponse);
-  rpc Put (PutRequest) returns (PutResponse);
-  rpc Stop (StopRequest) returns (StopResponse);
+  rpc stop(StopRequest) returns (StopResponse);
+  rpc get(GetRequest) returns (GetResponse);
+  rpc put(PutRequest) returns (PutResponse);
+}
+
+message StopRequest {
+}
+
+message StopResponse {
 }
 
 message GetRequest {
-  string fileName = 1; // full DFS path, e.g. "/dir1/file1" or "/dir1/"
+  string fileName = 1;
 }
 
 message GetResponse {
-  bytes data = 1; // null → omitted
+  optional bytes fileData = 1;
 }
 
 message PutRequest {
-  string fileName = 1; // full DFS path
-  bytes fileData = 2;  // null → delete
+  string fileName = 1;
+  optional bytes fileData = 2;
 }
 
 message PutResponse {
   bool success = 1;
 }
-
-message StopRequest {}
-message StopResponse { bool success = 1; }

@@ -1,40 +1,38 @@
-package com.dfs.lock;
+package dfs.extent;
 
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
-
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
+@Slf4j
+public class ExtentServiceServer {
 
-public class LockServiceServer {
     private final int port;
     private final Server server;
 
-    public LockServiceServer(int port) {
+    public ExtentServiceServer(int port) {
         this.port = port;
         this.server = ServerBuilder.forPort(port)
-                .addService(new LockServiceImpl(this))
+                .addService(new ExtentServiceImpl(this))
                 .build();
     }
 
-
     public void start() throws IOException {
         server.start();
-        System.out.println("LockService started, listening on " + port);
-
+        log.info("ExtentServer started, listening on " + port);
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            System.err.println("*** JVM shutdown: shutting down LockService ***");
+            System.err.println("*** JVM shutdown: shutting down ExtentServer ***");
             try {
-                LockServiceServer.this.stop();
+                this.stop();
             } catch (InterruptedException e) {
                 e.printStackTrace(System.err);
             }
         }));
     }
-
 
     public void stop() throws InterruptedException {
         if (server != null) {
@@ -42,21 +40,20 @@ public class LockServiceServer {
         }
     }
 
-
     public void blockUntilShutdown() throws InterruptedException {
         if (server != null) {
             server.awaitTermination();
         }
     }
 
-
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
-            System.err.println("Usage: java -jar lock-service.jar <port>");
+            log.info("Usage: java -jar extent-service.jar <port>");
             System.exit(1);
         }
+
         int port = Integer.parseInt(args[0]);
-        LockServiceServer s = new LockServiceServer(port);
+        ExtentServiceServer s = new ExtentServiceServer(port);
         s.start();
         s.blockUntilShutdown();
     }

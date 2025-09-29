@@ -15,6 +15,7 @@ dependencies {
 
 
     implementation project(":lock-service")
+    implementation project(":extent-service")
     implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
     implementation "io.grpc:grpc-protobuf:${grpcVersion}"
     implementation "io.grpc:grpc-stub:${grpcVersion}"

@@ -1,4 +1,4 @@
-package com.dfs.lock;
+package dfs.lock;
 
 import io.grpc.stub.StreamObserver;
 
@@ -17,14 +17,14 @@ public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
     }
 
     @Override
-    public void acquire(LockProto.AcquireRequest req, StreamObserver<LockProto.AcquireResponse> responseObserver) {
+    public void acquire(LockServiceOuterClass.AcquireRequest req, StreamObserver<LockServiceOuterClass.AcquireResponse> responseObserver) {
         System.out.printf("acquire request %s\n", req.getLockId());
         String lockId = req.getLockId();
         Semaphore sem = locks.computeIfAbsent(lockId, k -> new Semaphore(1, true));
         try {
 // blocks here if another client holds the lock
             sem.acquire();
-            LockProto.AcquireResponse resp = LockProto.AcquireResponse.newBuilder().setSuccess(true).build();
+            LockServiceOuterClass.AcquireResponse resp = LockServiceOuterClass.AcquireResponse.newBuilder().setSuccess(true).build();
             responseObserver.onNext(resp);
             responseObserver.onCompleted();
         } catch (InterruptedException e) {
@@ -32,15 +32,14 @@ public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
         }
     }
 
-
     @Override
-    public void release(LockProto.ReleaseRequest req, StreamObserver<LockProto.ReleaseResponse> responseObserver) {
+    public void release(LockServiceOuterClass.ReleaseRequest req, StreamObserver<LockServiceOuterClass.ReleaseResponse> responseObserver) {
         System.out.printf("release lock %s\n", req.getLockId());
         String lockId = req.getLockId();
         Semaphore sem = locks.get(lockId);
 
         if (sem == null) {
-            responseObserver.onNext(LockProto.ReleaseResponse.newBuilder().setSuccess(false).build());
+            responseObserver.onNext(LockServiceOuterClass.ReleaseResponse.newBuilder().build());
             responseObserver.onCompleted();
             return;
         }
@@ -48,7 +47,7 @@ public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
 // Only release if the lock is currently held (availablePermits == 0)
         if (sem.availablePermits() == 0) {
             sem.release();
-            responseObserver.onNext(LockProto.ReleaseResponse.newBuilder().setSuccess(true).build());
+            responseObserver.onNext(LockServiceOuterClass.ReleaseResponse.newBuilder().build());
             responseObserver.onCompleted();
 
 // optional cleanup: remove semaphore when unlocked and nobody queued
@@ -56,15 +55,14 @@ public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
                 locks.remove(lockId, sem);
             }
         } else {
-            responseObserver.onNext(LockProto.ReleaseResponse.newBuilder().setSuccess(false).build());
+            responseObserver.onNext(LockServiceOuterClass.ReleaseResponse.newBuilder().build());
             responseObserver.onCompleted();
         }
     }
 
 
     @Override
-    public void stop(LockProto.StopRequest request, StreamObserver<LockProto.StopResponse> responseObserver) {
-// stop server in a separate thread so we can send response first
+    public void stop(LockServiceOuterClass.StopRequest request, StreamObserver<LockServiceOuterClass.StopResponse> responseObserver) {
         new Thread(() -> {
             try {
                 Thread.sleep(50);
@@ -74,8 +72,7 @@ public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
             }
         }).start();
 
-
-        responseObserver.onNext(LockProto.StopResponse.newBuilder().setSuccess(true).build());
+        responseObserver.onNext(LockServiceOuterClass.StopResponse.newBuilder().build());
         responseObserver.onCompleted();
     }
 }

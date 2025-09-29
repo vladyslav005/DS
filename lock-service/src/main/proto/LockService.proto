@@ -1,17 +1,18 @@
 syntax = "proto3";
-package lock;
 
-
-option java_package = "com.dfs.lock";
-option java_outer_classname = "LockProto";
-
+package dfs.lock;
 
 service LockService {
-  rpc Acquire (AcquireRequest) returns (AcquireResponse);
-  rpc Release (ReleaseRequest) returns (ReleaseResponse);
-  rpc Stop (StopRequest) returns (StopResponse);
+  rpc stop(StopRequest) returns (StopResponse);
+  rpc acquire(AcquireRequest) returns (AcquireResponse);
+  rpc release(ReleaseRequest) returns (ReleaseResponse);
 }
 
+message StopRequest {
+}
+
+message StopResponse {
+}
 
 message AcquireRequest {
   string lockId = 1;
@@ -19,13 +20,14 @@ message AcquireRequest {
   int64 sequence = 3;
 }
 
+message AcquireResponse {
+  bool success = 1;
+}
 
-message AcquireResponse { bool success = 1; }
+message ReleaseRequest {
+  string lockId = 1;
+  string ownerId = 2;
+}
 
-
-message ReleaseRequest { string lockId = 1; string ownerId = 2; }
-message ReleaseResponse { bool success = 1; }
-
-
-message StopRequest {}
-message StopResponse { bool success = 1; }
+message ReleaseResponse {
+}

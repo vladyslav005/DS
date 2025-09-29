@@ -1,33 +1,35 @@
-package com.dfs.extent;
+package dfs.dfs;
 
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
-import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
-@Slf4j
-public class ExtentServiceServer {
+public class DfsServiceServer {
 
     private final int port;
     private final Server server;
 
-    public ExtentServiceServer(int port) {
+    public DfsServiceServer(int port) {
         this.port = port;
         this.server = ServerBuilder.forPort(port)
-                .addService(new ExtentServiceImpl(this))
+                .addService(new DfsServiceImplementation(this))
                 .build();
+
+
     }
+
 
     public void start() throws IOException {
         server.start();
-        log.info("ExtentServer started, listening on " + port);
+        System.out.println("DfsService started, listening on " + port);
+
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            System.err.println("*** JVM shutdown: shutting down ExtentServer ***");
+            System.err.println("*** JVM shutdown: shutting down DfsService ***");
             try {
-                this.stop();
+                DfsServiceServer.this.stop();
             } catch (InterruptedException e) {
                 e.printStackTrace(System.err);
             }
@@ -48,12 +50,11 @@ public class ExtentServiceServer {
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
-            log.info("Usage: java -jar extent-service.jar <port>");
+            System.err.println("Usage: java -jar dfs-service.jar <port>");
             System.exit(1);
         }
-
         int port = Integer.parseInt(args[0]);
-        ExtentServiceServer s = new ExtentServiceServer(port);
+        DfsServiceServer s = new DfsServiceServer(port);
         s.start();
         s.blockUntilShutdown();
     }

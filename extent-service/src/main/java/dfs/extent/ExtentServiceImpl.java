@@ -1,4 +1,4 @@
-package com.dfs.extent;
+package dfs.extent;
 
 
 import com.google.protobuf.ByteString;
@@ -19,7 +19,6 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
 
     private final Path root = Paths.get("/home/vladik/dfs-extent-root");
 
-
     public ExtentServiceImpl(ExtentServiceServer server) {
         this.server = server;
     }
@@ -29,14 +28,14 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
     }
 
     @Override
-    public void get(ExtentProto.GetRequest req, io.grpc.stub.StreamObserver<ExtentProto.GetResponse> responseObserver) {
+    public void get(ExtentServiceOuterClass.GetRequest req, io.grpc.stub.StreamObserver<ExtentServiceOuterClass.GetResponse> responseObserver) {
         log.info("get received request");
         Path realPath = resolvePath(req.getFileName());
 
         try {
-            ExtentProto.GetResponse.Builder responseBuilder = ExtentProto.GetResponse.newBuilder();
+            ExtentServiceOuterClass.GetResponse.Builder responseBuilder = ExtentServiceOuterClass.GetResponse.newBuilder();
 
-            if (Files.isDirectory(realPath)) {
+            if (Files.isDirectory(realPath) &&  req.getFileName().endsWith("/")) {
                 StringBuilder sb = new StringBuilder();
                 try (Stream<Path> stream = Files.list(realPath)) {
                     stream.forEach(p -> {
@@ -47,11 +46,11 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
                         sb.append(name).append("\n");
                     });
                 }
-                responseBuilder.setData(ByteString.copyFrom(sb.toString(), StandardCharsets.UTF_8));
+                responseBuilder.setFileData(ByteString.copyFrom(sb.toString(), StandardCharsets.UTF_8));
 
             } else if (Files.isRegularFile(realPath)) {
                 byte[] fileBytes = Files.readAllBytes(realPath);
-                responseBuilder.setData(ByteString.copyFrom(fileBytes));
+                responseBuilder.setFileData(ByteString.copyFrom(fileBytes));
             }
 
             responseObserver.onNext(responseBuilder.build());
@@ -59,44 +58,44 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
         } catch (IOException e) {
             log.error("Error reading file/directory", e);
             // return empty response instead of null
-            responseObserver.onNext(ExtentProto.GetResponse.newBuilder().build());
+            responseObserver.onNext(ExtentServiceOuterClass.GetResponse.newBuilder().build());
         } finally {
             responseObserver.onCompleted();
         }
     }
 
     @Override
-    public void put(ExtentProto.PutRequest req, io.grpc.stub.StreamObserver<ExtentProto.PutResponse> responseObserver) {
+    public void put(ExtentServiceOuterClass.PutRequest req, io.grpc.stub.StreamObserver<ExtentServiceOuterClass.PutResponse> responseObserver) {
         log.info("put received request");
 
         Path realPath = resolvePath(req.getFileName());
 
 
-        log.info("realPath={}", req.toString());
+        log.info("realPath={}", realPath);
         try {
-            if (req.getFileData().isEmpty()) {
+            if (req.getFileData().isEmpty() && Files.exists(realPath)) {
                 // delete
                 boolean success = Files.deleteIfExists(realPath);
-                responseObserver.onNext(ExtentProto.PutResponse.newBuilder().setSuccess(success).build());
+                responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(success).build());
             } else if (req.getFileName().endsWith("/")) {
                 // create directory
                 Files.createDirectories(realPath);
-                responseObserver.onNext(ExtentProto.PutResponse.newBuilder().setSuccess(true).build());
+                responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(true).build());
             } else {
                 // create/write file
                 Files.createDirectories(realPath.getParent());
                 Files.write(realPath, req.getFileData().toByteArray(),
                         StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-                responseObserver.onNext(ExtentProto.PutResponse.newBuilder().setSuccess(true).build());
+                responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(true).build());
             }
         } catch (IOException e) {
-            responseObserver.onNext(ExtentProto.PutResponse.newBuilder().setSuccess(false).build());
+            responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(false).build());
         }
         responseObserver.onCompleted();
     }
 
     @Override
-    public void stop(ExtentProto.StopRequest request, io.grpc.stub.StreamObserver<ExtentProto.StopResponse> responseObserver) {
+    public void stop(ExtentServiceOuterClass.StopRequest request, io.grpc.stub.StreamObserver<ExtentServiceOuterClass.StopResponse> responseObserver) {
         new Thread(() -> {
             try {
                 Thread.sleep(50);
@@ -106,7 +105,7 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
             }
         }).start();
 
-        responseObserver.onNext(ExtentProto.StopResponse.newBuilder().setSuccess(true).build());
+        responseObserver.onNext(ExtentServiceOuterClass.StopResponse.newBuilder().build());
         responseObserver.onCompleted();
 
     }

@@ -1,69 +1,69 @@
 syntax = "proto3";
 
-package dfs;
-
-option java_package = "com.dfs.dfs";
-option java_outer_classname = "DfsProto";
+package dfs.dfs;
 
 service DfsService {
-  rpc Dir (DirRequest) returns (DirResponse);
-  rpc Mkdir (MkdirRequest) returns (MkdirResponse);
-  rpc Rmdir (RmdirRequest) returns (RmdirResponse);
-  rpc Get (GetRequest) returns (GetResponse);
-  rpc Put (PutRequest) returns (PutResponse);
-  rpc Delete (DeleteRequest) returns (DeleteResponse);
-  rpc Stop (StopRequest) returns (StopResponse);
+  rpc stop(StopRequest) returns (StopResponse);
+  rpc dir(DirRequest) returns (DirResponse);
+  rpc mkdir(MkdirRequest) returns (MkdirResponse);
+  rpc rmdir(RmdirRequest) returns (RmdirResponse);
+  rpc get(GetRequest) returns (GetResponse);
+  rpc put(PutRequest) returns (PutResponse);
+  rpc delete(DeleteRequest) returns (DeleteResponse);
 }
 
+message StopRequest {
+}
+
+message StopResponse {
+}
 
 message DirRequest {
-  string path = 1; // Full DFS path ending with '/'
+  string directoryName = 1;
 }
 
 message DirResponse {
-  repeated string entries = 1; // Directory content (empty if none)
-  bool error = 2;              // true if there was an error
+  bool success = 1;
+  repeated string dirList = 2;
 }
 
 message MkdirRequest {
-  string path = 1; // Full DFS path ending with '/'
+  string directoryName = 1;
 }
 
 message MkdirResponse {
-  bool success = 1; // True if created, false otherwise
+  bool success = 1;
 }
 
 message RmdirRequest {
-  string path = 1; // Full DFS path ending with '/'
+  string directoryName = 1;
 }
 
 message RmdirResponse {
-  bool success = 1; // True if removed, false otherwise
+  bool success = 1;
 }
 
 message GetRequest {
-  string path = 1; // Full DFS path to file
+  string fileName = 1;
 }
 
 message GetResponse {
-  string content = 1; // File content (empty or omitted if null)
-  bool error = 2;     // true if there was an error
+  optional bytes fileData = 1;
 }
 
 message PutRequest {
-  string path = 1; // file path, must not end with '/'
-  bytes data = 2;  // cannot be null
+  string fileName = 1;
+  optional bytes fileData = 2;
 }
+
 message PutResponse {
   bool success = 1;
 }
 
 message DeleteRequest {
-  string path = 1; // file path, must not end with '/'
+  string fileName = 1;
 }
+
 message DeleteResponse {
   bool success = 1;
 }
-
-message StopRequest {}
-message StopResponse { bool success = 1; }
