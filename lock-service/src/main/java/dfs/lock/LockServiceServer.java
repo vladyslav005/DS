@@ -3,7 +3,6 @@ package dfs.lock;
 import io.grpc.Server;
 import io.grpc.ServerBuilder;
 
-
 import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
@@ -19,6 +18,16 @@ public class LockServiceServer {
                 .build();
     }
 
+    public static void main(String[] args) throws Exception {
+        if (args.length != 1) {
+            System.err.println("Usage: java -jar lock-service.jar <port>");
+            System.exit(1);
+        }
+        int port = Integer.parseInt(args[0]);
+        LockServiceServer s = new LockServiceServer(port);
+        s.start();
+        s.blockUntilShutdown();
+    }
 
     public void start() throws IOException {
         server.start();
@@ -35,29 +44,15 @@ public class LockServiceServer {
         }));
     }
 
-
     public void stop() throws InterruptedException {
         if (server != null) {
             server.shutdown().awaitTermination(30, TimeUnit.SECONDS);
         }
     }
 
-
     public void blockUntilShutdown() throws InterruptedException {
         if (server != null) {
             server.awaitTermination();
         }
-    }
-
-
-    public static void main(String[] args) throws Exception {
-        if (args.length != 1) {
-            System.err.println("Usage: java -jar lock-service.jar <port>");
-            System.exit(1);
-        }
-        int port = Integer.parseInt(args[0]);
-        LockServiceServer s = new LockServiceServer(port);
-        s.start();
-        s.blockUntilShutdown();
     }
 }

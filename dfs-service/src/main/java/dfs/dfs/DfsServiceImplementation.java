@@ -10,10 +10,8 @@ import io.grpc.ManagedChannelBuilder;
 import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 
-import java.nio.charset.Charset;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.IntStream;
 
 @Slf4j
 public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase {
@@ -23,13 +21,13 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
     private final ExtentServiceGrpc.ExtentServiceBlockingStub extentStub;
 
 
-    public DfsServiceImplementation(DfsServiceServer server, String extentServiceAddress, String lockServiceAddress) {
+    public DfsServiceImplementation(DfsServiceServer server,
+                                    String extentServiceAddress, String lockServiceAddress) {
         this.server = server;
 
         String[] lockAddrList = lockServiceAddress.split(":");
         String[] extentAddrList = extentServiceAddress.split(":");
-
-
+        
         ManagedChannel lockChannel = ManagedChannelBuilder
                 .forAddress(lockAddrList[0], Integer.parseInt(lockAddrList[1]))
                 .usePlaintext()
@@ -41,24 +39,22 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
                 .forAddress(extentAddrList[0], Integer.parseInt(extentAddrList[1]))
                 .usePlaintext()
                 .build();
-       this.extentStub = ExtentServiceGrpc.newBlockingStub(extentChannel);
-
+        this.extentStub = ExtentServiceGrpc.newBlockingStub(extentChannel);
     }
 
     @Override
-    public void dir(DfsServiceOuterClass.DirRequest request, StreamObserver<DfsServiceOuterClass.DirResponse> responseObserver) {
+    public void dir(DfsServiceOuterClass.DirRequest request,
+                    StreamObserver<DfsServiceOuterClass.DirResponse> responseObserver) {
         log.info("dir request:{}", request.getDirectoryName());
 
         try {
-            LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
-                    LockServiceOuterClass.AcquireRequest.newBuilder()
-                            .setLockId(request.getDirectoryName())
-                            .build());
+            acquireLock(request.getDirectoryName());
 
             if (!request.getDirectoryName().endsWith("/"))
                 throw new RuntimeException("Directory name must end with '/'");
 
-            ExtentServiceOuterClass.GetResponse getResponse = this.extentStub.get(ExtentServiceOuterClass.GetRequest.newBuilder()
+            ExtentServiceOuterClass.GetResponse getResponse = this.extentStub.get(ExtentServiceOuterClass.GetRequest
+                    .newBuilder()
                     .setFileName(request.getDirectoryName())
                     .build());
 
@@ -76,16 +72,15 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
         } catch (Exception e) {
             responseObserver.onNext(DfsServiceOuterClass.DirResponse.newBuilder().setSuccess(false).build());
         } finally {
-            LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
-                    setLockId(request.getDirectoryName())
-                    .build());
+            releaseLock(request.getDirectoryName());
         }
 
         responseObserver.onCompleted();
     }
 
     @Override
-    public void mkdir(DfsServiceOuterClass.MkdirRequest request, StreamObserver<DfsServiceOuterClass.MkdirResponse> responseObserver) {
+    public void mkdir(DfsServiceOuterClass.MkdirRequest request,
+                      StreamObserver<DfsServiceOuterClass.MkdirResponse> responseObserver) {
         log.info("mkdir request:{}", request.getDirectoryName());
 
         try {
@@ -112,14 +107,12 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
     }
 
     @Override
-    public void rmdir(DfsServiceOuterClass.RmdirRequest request, StreamObserver<DfsServiceOuterClass.RmdirResponse> responseObserver) {
+    public void rmdir(DfsServiceOuterClass.RmdirRequest request,
+                      StreamObserver<DfsServiceOuterClass.RmdirResponse> responseObserver) {
         log.info("rmdir request:{}", request.getDirectoryName());
 
         try {
-            LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
-                    LockServiceOuterClass.AcquireRequest.newBuilder()
-                            .setLockId(request.getDirectoryName())
-                            .build());
+            acquireLock(request.getDirectoryName());
 
             if (!request.getDirectoryName().endsWith("/"))
                 throw new RuntimeException("Directory name must end with '/'");
@@ -138,26 +131,23 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
         } catch (Exception e) {
             responseObserver.onNext(DfsServiceOuterClass.RmdirResponse.newBuilder().setSuccess(false).build());
         } finally {
-            LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
-                    setLockId(request.getDirectoryName())
-                    .build());
+            releaseLock(request.getDirectoryName());
         }
 
         responseObserver.onCompleted();
     }
 
     @Override
-    public void get(DfsServiceOuterClass.GetRequest request, StreamObserver<DfsServiceOuterClass.GetResponse> responseObserver) {
+    public void get(DfsServiceOuterClass.GetRequest request,
+                    StreamObserver<DfsServiceOuterClass.GetResponse> responseObserver) {
         try {
-            LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
-                    LockServiceOuterClass.AcquireRequest.newBuilder()
-                            .setLockId(request.getFileName())
-                            .build());
+            acquireLock(request.getFileName());
 
             if (request.getFileName().endsWith("/"))
                 throw new RuntimeException("FileName cannot end with '/'");
 
-            ExtentServiceOuterClass.GetResponse getResponse = this.extentStub.get(ExtentServiceOuterClass.GetRequest.newBuilder()
+            ExtentServiceOuterClass.GetResponse getResponse = this.extentStub.get(
+                    ExtentServiceOuterClass.GetRequest.newBuilder()
                     .setFileName(request.getFileName())
                     .build());
 
@@ -172,23 +162,19 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
         } catch (Exception e) {
             responseObserver.onNext(DfsServiceOuterClass.GetResponse.newBuilder().build());
         } finally {
-            LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
-                    setLockId(request.getFileName())
-                    .build());
+            releaseLock(request.getFileName());
         }
 
         responseObserver.onCompleted();
     }
 
     @Override
-    public void put(DfsServiceOuterClass.PutRequest request, StreamObserver<DfsServiceOuterClass.PutResponse> responseObserver) {
+    public void put(DfsServiceOuterClass.PutRequest request,
+                    StreamObserver<DfsServiceOuterClass.PutResponse> responseObserver) {
         log.info("put request:{}", request.getFileName());
 
         try {
-            LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
-                    LockServiceOuterClass.AcquireRequest.newBuilder()
-                            .setLockId(request.getFileName())
-                            .build());
+            acquireLock(request.getFileName());
 
             if (request.getFileName().endsWith("/"))
                 throw new RuntimeException("FileName cannot end with '/'");
@@ -210,23 +196,19 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
         } catch (Exception e) {
             responseObserver.onNext(DfsServiceOuterClass.PutResponse.newBuilder().setSuccess(false).build());
         } finally {
-            LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
-                    setLockId(request.getFileName())
-                    .build());
+            releaseLock(request.getFileName());
         }
 
         responseObserver.onCompleted();
     }
 
     @Override
-    public void delete(DfsServiceOuterClass.DeleteRequest request, StreamObserver<DfsServiceOuterClass.DeleteResponse> responseObserver) {
+    public void delete(DfsServiceOuterClass.DeleteRequest request,
+                       StreamObserver<DfsServiceOuterClass.DeleteResponse> responseObserver) {
         log.info("delete request:{}", request.getFileName());
 
         try {
-            LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
-                    LockServiceOuterClass.AcquireRequest.newBuilder()
-                            .setLockId(request.getFileName())
-                            .build());
+            acquireLock(request.getFileName());
 
             if (request.getFileName().endsWith("/"))
                 throw new RuntimeException("File name can't end with '/'");
@@ -245,16 +227,15 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
         } catch (Exception e) {
             responseObserver.onNext(DfsServiceOuterClass.DeleteResponse.newBuilder().setSuccess(false).build());
         } finally {
-            LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder().
-                    setLockId(request.getFileName())
-                    .build());
+            releaseLock(request.getFileName());
         }
 
         responseObserver.onCompleted();
     }
 
     @Override
-    public void stop(DfsServiceOuterClass.StopRequest request, StreamObserver<DfsServiceOuterClass.StopResponse> responseObserver) {
+    public void stop(DfsServiceOuterClass.StopRequest request,
+                     StreamObserver<DfsServiceOuterClass.StopResponse> responseObserver) {
         new Thread(() -> {
             try {
                 Thread.sleep(50);
@@ -264,8 +245,21 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
             }
         }).start();
 
-
         responseObserver.onNext(DfsServiceOuterClass.StopResponse.newBuilder().build());
         responseObserver.onCompleted();
+    }
+
+    private void acquireLock(String request) {
+        LockServiceOuterClass.AcquireResponse acquireResponse = this.lockStub.acquire(
+                LockServiceOuterClass.AcquireRequest.newBuilder()
+                        .setLockId(request)
+                        .build());
+    }
+
+    private void releaseLock(String request) {
+        LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(
+                LockServiceOuterClass.ReleaseRequest.newBuilder()
+                        .setLockId(request)
+                        .build());
     }
 }

@@ -20,6 +20,19 @@ public class ExtentServiceServer {
                 .build();
     }
 
+    public static void main(String[] args) throws Exception {
+        if (args.length != 2) {
+            log.info("Usage: java -jar extent-service.jar <port> <root>");
+            System.exit(1);
+        }
+
+        int port = Integer.parseInt(args[0]);
+        String rootPath = args[1];
+        ExtentServiceServer s = new ExtentServiceServer(port, rootPath);
+        s.start();
+        s.blockUntilShutdown();
+    }
+
     public void start() throws IOException {
         server.start();
         log.info("ExtentServer started, listening on " + port);
@@ -44,18 +57,5 @@ public class ExtentServiceServer {
         if (server != null) {
             server.awaitTermination();
         }
-    }
-
-    public static void main(String[] args) throws Exception {
-        if (args.length != 2) {
-            log.info("Usage: java -jar extent-service.jar <port> <root>");
-            System.exit(1);
-        }
-
-        int port = Integer.parseInt(args[0]);
-        String rootPath = args[1];
-        ExtentServiceServer s = new ExtentServiceServer(port, rootPath);
-        s.start();
-        s.blockUntilShutdown();
     }
 }

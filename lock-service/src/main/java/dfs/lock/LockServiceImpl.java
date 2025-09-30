@@ -2,7 +2,6 @@ package dfs.lock;
 
 import io.grpc.stub.StreamObserver;
 
-
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 
@@ -11,29 +10,36 @@ public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
     private final ConcurrentHashMap<String, Semaphore> locks = new ConcurrentHashMap<>();
     private final LockServiceServer server;
 
-
     public LockServiceImpl(LockServiceServer server) {
         this.server = server;
     }
 
     @Override
-    public void acquire(LockServiceOuterClass.AcquireRequest req, StreamObserver<LockServiceOuterClass.AcquireResponse> responseObserver) {
+    public void acquire(LockServiceOuterClass.AcquireRequest req,
+                        StreamObserver<LockServiceOuterClass.AcquireResponse> responseObserver) {
         System.out.printf("acquire request %s\n", req.getLockId());
         String lockId = req.getLockId();
         Semaphore sem = locks.computeIfAbsent(lockId, k -> new Semaphore(1, true));
         try {
 // blocks here if another client holds the lock
             sem.acquire();
-            LockServiceOuterClass.AcquireResponse resp = LockServiceOuterClass.AcquireResponse.newBuilder().setSuccess(true).build();
+            LockServiceOuterClass.AcquireResponse resp = LockServiceOuterClass.AcquireResponse.newBuilder()
+                    .setSuccess(true)
+                    .build();
             responseObserver.onNext(resp);
             responseObserver.onCompleted();
         } catch (InterruptedException e) {
-            responseObserver.onError(io.grpc.Status.CANCELLED.withDescription("Interrupted while waiting for lock").withCause(e).asRuntimeException());
+            responseObserver.onError(
+                    io.grpc.Status.CANCELLED
+                            .withDescription("Interrupted while waiting for lock")
+                            .withCause(e)
+                            .asRuntimeException());
         }
     }
 
     @Override
-    public void release(LockServiceOuterClass.ReleaseRequest req, StreamObserver<LockServiceOuterClass.ReleaseResponse> responseObserver) {
+    public void release(LockServiceOuterClass.ReleaseRequest req,
+                        StreamObserver<LockServiceOuterClass.ReleaseResponse> responseObserver) {
         System.out.printf("release lock %s\n", req.getLockId());
         String lockId = req.getLockId();
         Semaphore sem = locks.get(lockId);
@@ -44,25 +50,26 @@ public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
             return;
         }
 
-// Only release if the lock is currently held (availablePermits == 0)
+    // Only release if the lock is currently held (availablePermits == 0)
         if (sem.availablePermits() == 0) {
             sem.release();
-            responseObserver.onNext(LockServiceOuterClass.ReleaseResponse.newBuilder().build());
-            responseObserver.onCompleted();
 
-// optional cleanup: remove semaphore when unlocked and nobody queued
+            // optional cleanup: remove semaphore when unlocked and nobody queued
             if (!sem.hasQueuedThreads() && sem.availablePermits() > 0) {
                 locks.remove(lockId, sem);
             }
+
+            responseObserver.onNext(LockServiceOuterClass.ReleaseResponse.newBuilder().build());
+            responseObserver.onCompleted();
         } else {
             responseObserver.onNext(LockServiceOuterClass.ReleaseResponse.newBuilder().build());
             responseObserver.onCompleted();
         }
     }
 
-
     @Override
-    public void stop(LockServiceOuterClass.StopRequest request, StreamObserver<LockServiceOuterClass.StopResponse> responseObserver) {
+    public void stop(LockServiceOuterClass.StopRequest request,
+                     StreamObserver<LockServiceOuterClass.StopResponse> responseObserver) {
         new Thread(() -> {
             try {
                 Thread.sleep(50);

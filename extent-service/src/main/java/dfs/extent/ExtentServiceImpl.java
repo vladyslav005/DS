@@ -10,7 +10,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
-import java.util.Arrays;
 import java.util.stream.Stream;
 
 @Slf4j
@@ -30,14 +29,16 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
     }
 
     @Override
-    public void get(ExtentServiceOuterClass.GetRequest req, io.grpc.stub.StreamObserver<ExtentServiceOuterClass.GetResponse> responseObserver) {
+    public void get(ExtentServiceOuterClass.GetRequest req,
+                    io.grpc.stub.StreamObserver<ExtentServiceOuterClass.GetResponse> responseObserver) {
         log.info("get received request");
         Path realPath = resolvePath(req.getFileName());
 
         try {
-            ExtentServiceOuterClass.GetResponse.Builder responseBuilder = ExtentServiceOuterClass.GetResponse.newBuilder();
+            ExtentServiceOuterClass.GetResponse.Builder responseBuilder =
+                    ExtentServiceOuterClass.GetResponse.newBuilder();
 
-            if (Files.isDirectory(realPath) &&  req.getFileName().endsWith("/")) {
+            if (Files.isDirectory(realPath) && req.getFileName().endsWith("/")) {
                 StringBuilder sb = new StringBuilder();
                 try (Stream<Path> stream = Files.list(realPath)) {
                     stream.forEach(p -> {
@@ -67,11 +68,11 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
     }
 
     @Override
-    public void put(ExtentServiceOuterClass.PutRequest req, io.grpc.stub.StreamObserver<ExtentServiceOuterClass.PutResponse> responseObserver) {
+    public void put(ExtentServiceOuterClass.PutRequest req,
+                    io.grpc.stub.StreamObserver<ExtentServiceOuterClass.PutResponse> responseObserver) {
         log.info("put received request");
 
         Path realPath = resolvePath(req.getFileName());
-
 
         log.info("realPath={}", realPath);
         try {
@@ -79,40 +80,32 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
                 // delete
                 boolean success = Files.deleteIfExists(realPath);
                 responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(success).build());
+                log.info("delete file/directory");
             } else if (req.getFileName().endsWith("/") && req.hasFileData()) {
                 // create directory
-                Files.createDirectory(realPath);
-
-//                Arrays.stream(req.getFileData().toStringUtf8().split("\\n")).forEach(path -> {
-//                    try {
-//                        Path fullPath = Paths.get(realPath.toString(), path);
-//                        if (path.endsWith("/"))
-//                            Files.createDirectory(fullPath);
-//                        else
-//                            Files.createFile(fullPath);
-//                    } catch (IOException e) {
-//                        throw new RuntimeException(e);
-//                    }
-//                });
-
+                Files.createDirectories(realPath);
                 responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(true).build());
+                log.info("create directory {}", realPath);
             } else if (req.hasFileData()) {
                 // create/write file
                 Files.createDirectories(realPath.getParent());
                 Files.write(realPath, req.getFileData().toByteArray(),
                         StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
                 responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(true).build());
+                log.info("create/write file {}", realPath);
             } else {
                 responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(false).build());
             }
         } catch (IOException e) {
+            log.error("Error: ", e);
             responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(false).build());
         }
         responseObserver.onCompleted();
     }
 
     @Override
-    public void stop(ExtentServiceOuterClass.StopRequest request, io.grpc.stub.StreamObserver<ExtentServiceOuterClass.StopResponse> responseObserver) {
+    public void stop(ExtentServiceOuterClass.StopRequest request,
+                     io.grpc.stub.StreamObserver<ExtentServiceOuterClass.StopResponse> responseObserver) {
         new Thread(() -> {
             try {
                 Thread.sleep(50);
@@ -124,6 +117,5 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
 
         responseObserver.onNext(ExtentServiceOuterClass.StopResponse.newBuilder().build());
         responseObserver.onCompleted();
-
     }
 }

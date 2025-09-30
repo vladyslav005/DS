@@ -18,6 +18,18 @@ public class DfsServiceServer {
                 .build();
     }
 
+    public static void main(String[] args) throws Exception {
+        if (args.length != 3) {
+            System.err.println("Usage: java -jar dfs-service.jar <port> <host:port> <host:port>");
+            System.exit(1);
+        }
+        int port = Integer.parseInt(args[0]);
+        String extentServiceAddress = args[1];
+        String lockServiceAddress = args[2];
+        DfsServiceServer s = new DfsServiceServer(port, extentServiceAddress, lockServiceAddress);
+        s.start();
+        s.blockUntilShutdown();
+    }
 
     public void start() throws IOException {
         server.start();
@@ -44,18 +56,5 @@ public class DfsServiceServer {
         if (server != null) {
             server.awaitTermination();
         }
-    }
-
-    public static void main(String[] args) throws Exception {
-        if (args.length != 3) {
-            System.err.println("Usage: java -jar dfs-service.jar <port> <host:port> <host:port>");
-            System.exit(1);
-        }
-        int port = Integer.parseInt(args[0]);
-        String extentServiceAddress = args[1];
-        String lockServiceAddress = args[2];
-        DfsServiceServer s = new DfsServiceServer(port, extentServiceAddress, lockServiceAddress);
-        s.start();
-        s.blockUntilShutdown();
     }
 }
