@@ -72,6 +72,10 @@ subprojects {
         }
     }
 
+    shadowJar {
+        mergeServiceFiles()
+    }
+
     test {
         useJUnitPlatform()
     }
