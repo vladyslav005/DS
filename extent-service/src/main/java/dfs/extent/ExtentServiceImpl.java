@@ -111,7 +111,7 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
                 Thread.sleep(50);
                 server.stop();
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                log.error("stop interrupted", e);
             }
         }).start();
 

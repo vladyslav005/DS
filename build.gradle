@@ -1,11 +1,10 @@
 plugins {
 	id 'java'
     id 'application'
-	id 'org.springframework.boot' version '3.5.6'
-	id 'io.spring.dependency-management' version '1.1.7'
-    id 'com.google.protobuf' version '0.9.5'
+	id 'org.springframework.boot' version '3.5.6' apply false
+	id 'io.spring.dependency-management' version '1.1.7' apply false
     id 'com.github.johnrengelman.shadow' version '8.1.1' apply false
-
+    id 'com.google.protobuf' version '0.9.5' apply false
 }
 
 group = 'com.dfs'
@@ -38,6 +37,7 @@ subprojects {
     apply plugin: 'java'
     apply plugin: 'application'
     apply plugin: 'com.github.johnrengelman.shadow'
+    apply plugin: 'com.google.protobuf'
 
     repositories {
         mavenCentral()
@@ -56,12 +56,24 @@ subprojects {
         // Testing
         testImplementation platform('org.junit:junit-bom:5.10.0')
         testImplementation 'org.junit.jupiter:junit-jupiter'
-
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-        implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
 
+        // gRPC
+        implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
         implementation "io.grpc:grpc-protobuf:${grpcVersion}"
         implementation "io.grpc:grpc-stub:${grpcVersion}"
+    }
+
+    protobuf {
+        protoc { artifact = "com.google.protobuf:protoc:${protobufVersion}" }
+        plugins {
+            grpc { artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}" }
+        }
+        generateProtoTasks {
+            all().each { task ->
+                task.plugins { grpc {} }
+            }
+        }
     }
 
     jar {
@@ -82,49 +94,8 @@ subprojects {
 }
 
 dependencies {
-    implementation 'io.grpc:grpc-services'
-    implementation 'org.springframework.boot:spring-boot-starter'
-	developmentOnly 'org.springframework.boot:spring-boot-devtools'
-//	developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
-
-
-    compileOnly 'org.projectlombok:lombok:1.18.32'
-    annotationProcessor 'org.projectlombok:lombok:1.18.32'
-    implementation 'org.slf4j:slf4j-api:2.0.16'
-    implementation 'org.slf4j:slf4j-ext:2.0.16'
-    runtimeOnly 'ch.qos.logback:logback-classic:1.5.6'
 }
-
-dependencyManagement {
-    imports {
-        mavenBom "org.springframework.grpc:spring-grpc-dependencies:${springGrpcVersion}"
-    }
-}
-
-protobuf {
-    protoc {
-        artifact = 'com.google.protobuf:protoc'
-    }
-    plugins {
-        grpc {
-            artifact = 'io.grpc:protoc-gen-grpc-java'
-        }
-    }
-    generateProtoTasks {
-        all()*.plugins {
-            grpc {
-                option '@generated=omit'
-            }
-        }
-    }
-}
-
-
-
-
 
 tasks.named('test') {
 	useJUnitPlatform()

@@ -35,7 +35,7 @@ public class ExtentServiceServer {
 
     public void start() throws IOException {
         server.start();
-        log.info("ExtentServer started, listening on " + port);
+        log.info("ExtentServer started, listening on {}", port);
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             System.err.println("*** JVM shutdown: shutting down ExtentServer ***");

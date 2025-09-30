@@ -241,7 +241,7 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
                 Thread.sleep(50);
                 server.stop();
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                log.error("stop interrupted", e);
             }
         }).start();
 
@@ -254,10 +254,13 @@ public class DfsServiceImplementation extends DfsServiceGrpc.DfsServiceImplBase 
                 LockServiceOuterClass.AcquireRequest.newBuilder()
                         .setLockId(request)
                         .build());
+        if (!acquireResponse.getSuccess())
+            throw new RuntimeException("acquire lock failed");
     }
 
     private void releaseLock(String request) {
-        LockServiceOuterClass.ReleaseResponse releaseResponse = this.lockStub.release(
+        // noinspection ResultOfMethodCallIgnored
+        this.lockStub.release(
                 LockServiceOuterClass.ReleaseRequest.newBuilder()
                         .setLockId(request)
                         .build());

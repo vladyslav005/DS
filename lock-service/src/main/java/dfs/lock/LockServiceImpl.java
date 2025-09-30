@@ -1,10 +1,12 @@
 package dfs.lock;
 
 import io.grpc.stub.StreamObserver;
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 
+@Slf4j
 public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
     // map lockId -> semaphore(1) that represents the lock
     private final ConcurrentHashMap<String, Semaphore> locks = new ConcurrentHashMap<>();
@@ -59,12 +61,9 @@ public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
                 locks.remove(lockId, sem);
             }
 
-            responseObserver.onNext(LockServiceOuterClass.ReleaseResponse.newBuilder().build());
-            responseObserver.onCompleted();
-        } else {
-            responseObserver.onNext(LockServiceOuterClass.ReleaseResponse.newBuilder().build());
-            responseObserver.onCompleted();
         }
+        responseObserver.onNext(LockServiceOuterClass.ReleaseResponse.newBuilder().build());
+        responseObserver.onCompleted();
     }
 
     @Override
@@ -75,7 +74,7 @@ public class LockServiceImpl extends LockServiceGrpc.LockServiceImplBase {
                 Thread.sleep(50);
                 server.stop();
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                log.error(e.getMessage(), e);
             }
         }).start();
 

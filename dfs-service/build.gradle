@@ -1,7 +1,6 @@
 plugins {
     id 'java'
     id 'application'
-    id 'com.google.protobuf'
 }
 
 group = 'com.dfs'
@@ -12,34 +11,13 @@ repositories {
 }
 
 dependencies {
-
-
     implementation project(":lock-service")
     implementation project(":extent-service")
-    implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
-    implementation "io.grpc:grpc-protobuf:${grpcVersion}"
-    implementation "io.grpc:grpc-stub:${grpcVersion}"
-
-    testImplementation platform('org.junit:junit-bom:5.10.0')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-}
-
-protobuf {
-    protoc { artifact = "com.google.protobuf:protoc:${protobufVersion}" }
-    plugins {
-        grpc { artifact = "io.grpc:protoc-gen-grpc-java:${grpcVersion}" }
-    }
-    generateProtoTasks {
-        all().each { task ->
-            task.plugins { grpc {} }
-        }
-    }
 }
 
 application {
     mainClass = 'dfs.dfs.DfsServiceServer'
 }
-
 
 test {
     useJUnitPlatform()
