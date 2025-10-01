@@ -1,6 +1,5 @@
 plugins {
-    id 'java'
-    id 'application'
+
 }
 
 group = 'com.dfs'
@@ -11,16 +10,7 @@ repositories {
 }
 
 dependencies {
-    testImplementation platform('org.junit:junit-bom:5.10.0')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    implementation "io.grpc:grpc-netty-shaded:${grpcVersion}"
-    implementation "io.grpc:grpc-protobuf:${grpcVersion}"
-    implementation "io.grpc:grpc-stub:${grpcVersion}"
-}
 
-application {
-    mainClass = 'dfs.lock.LockServiceServer'
 }
 
 test {
