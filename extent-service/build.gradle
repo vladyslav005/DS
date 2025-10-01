@@ -1,6 +1,5 @@
 plugins {
-    id 'java'
-    id 'application'
+
 }
 
 group = 'com.dfs'
@@ -16,8 +15,4 @@ dependencies {
 
 test {
     useJUnitPlatform()
-}
-
-application {
-    mainClass = 'dfs.extent.ExtentServiceServer'
 }

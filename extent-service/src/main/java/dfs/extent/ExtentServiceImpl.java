@@ -71,7 +71,6 @@ public class ExtentServiceImpl extends ExtentServiceGrpc.ExtentServiceImplBase {
     public void put(ExtentServiceOuterClass.PutRequest req,
                     io.grpc.stub.StreamObserver<ExtentServiceOuterClass.PutResponse> responseObserver) {
         log.info("put received request");
-
         Path realPath = resolvePath(req.getFileName());
 
         log.info("realPath={}", realPath);
