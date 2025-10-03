@@ -1,10 +1,9 @@
 package dfs.extent.domain;
 
-import dfs.extent.ExtentServiceOuterClass;
-import dfs.extent.domain.in.ExtentManager;
+import dfs.extent.domain.in.ExtentService;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.stereotype.Component;
 
@@ -18,14 +17,13 @@ import java.util.stream.Stream;
 
 @Component
 @Slf4j
-public class ExtentFIleSystemManager implements ExtentManager {
+public class ExtentFIleSystemService implements ExtentService {
 
     private final Path root;
 
     @Autowired
-    public ExtentFIleSystemManager(ApplicationArguments args) {
+    public ExtentFIleSystemService(ApplicationArguments args) {
         this.root = Paths.get(args.getSourceArgs()[1]);
-
     }
 
     private Path resolvePath(String dfsPath) {
@@ -37,14 +35,17 @@ public class ExtentFIleSystemManager implements ExtentManager {
         log.info("get received request");
         Path realPath = resolvePath(name);
 
+        if (name.startsWith(".."))
+            throw new RuntimeException("Forbidden");
+
         if (Files.isDirectory(realPath) && name.endsWith("/")) {
             StringBuilder sb = new StringBuilder();
             try (Stream<Path> stream = Files.list(realPath)) {
                 stream.forEach(p -> {
                     String entry = p.getFileName().toString();
-                    if (Files.isDirectory(p)) {
+                    if (Files.isDirectory(p))
                         entry += "/";
-                    }
+
                     sb.append(entry).append("\n");
                 });
             }

@@ -2,7 +2,7 @@ package dfs.lock.application;
 
 import dfs.lock.LockServiceGrpc;
 import dfs.lock.LockServiceOuterClass;
-import dfs.lock.domain.in.LockManager;
+import dfs.lock.domain.in.LockService;
 import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,12 +14,12 @@ import org.springframework.grpc.server.service.GrpcService;
 @Slf4j
 public class LockGrpcAdapter extends LockServiceGrpc.LockServiceImplBase {
 
-    private final LockManager lockManager;
+    private final LockService lockService;
     private final ConfigurableApplicationContext context;
 
     @Autowired
-    public LockGrpcAdapter(LockManager lockManager, ConfigurableApplicationContext context) {
-        this.lockManager = lockManager;
+    public LockGrpcAdapter(LockService lockService, ConfigurableApplicationContext context) {
+        this.lockService = lockService;
         this.context = context;
     }
 
@@ -44,7 +44,7 @@ public class LockGrpcAdapter extends LockServiceGrpc.LockServiceImplBase {
     public void acquire(LockServiceOuterClass.AcquireRequest request,
                         StreamObserver<LockServiceOuterClass.AcquireResponse> responseObserver) {
         try {
-            lockManager.acquireLock(request.getLockId(), request.getOwnerId(), request.getSequence());
+            lockService.acquireLock(request.getLockId(), request.getOwnerId(), request.getSequence());
             LockServiceOuterClass.AcquireResponse resp = LockServiceOuterClass.AcquireResponse.newBuilder()
                     .setSuccess(true)
                     .build();
@@ -63,7 +63,7 @@ public class LockGrpcAdapter extends LockServiceGrpc.LockServiceImplBase {
     public void release(LockServiceOuterClass.ReleaseRequest request,
                         StreamObserver<LockServiceOuterClass.ReleaseResponse> responseObserver) {
         try {
-            lockManager.releaseLock(request.getLockId(), request.getLockId());
+            lockService.releaseLock(request.getLockId(), request.getLockId());
         } catch (InterruptedException e) {
             log.error(e.getMessage());
         }

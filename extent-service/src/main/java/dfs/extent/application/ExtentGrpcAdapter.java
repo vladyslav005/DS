@@ -3,7 +3,7 @@ package dfs.extent.application;
 import com.google.protobuf.ByteString;
 import dfs.extent.ExtentServiceGrpc;
 import dfs.extent.ExtentServiceOuterClass;
-import dfs.extent.domain.in.ExtentManager;
+import dfs.extent.domain.in.ExtentService;
 import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,10 +18,10 @@ import java.nio.charset.StandardCharsets;
 public class ExtentGrpcAdapter extends ExtentServiceGrpc.ExtentServiceImplBase {
 
     private final ConfigurableApplicationContext context;
-    private final ExtentManager extentManager;
+    private final ExtentService extentManager;
 
     @Autowired
-    public ExtentGrpcAdapter(ConfigurableApplicationContext context, ExtentManager extentManager) {
+    public ExtentGrpcAdapter(ConfigurableApplicationContext context, ExtentService extentManager) {
         this.context = context;
         this.extentManager = extentManager;
     }

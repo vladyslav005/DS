@@ -1,6 +1,6 @@
 package dfs.lock.domain;
 
-import dfs.lock.domain.in.LockManager;
+import dfs.lock.domain.in.LockService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -9,7 +9,7 @@ import java.util.concurrent.Semaphore;
 
 @Component
 @Slf4j
-public class SemaphoreLockManager implements LockManager {
+public class SemaphoreLockService implements LockService {
 
     private final ConcurrentHashMap<String, Semaphore> locks = new ConcurrentHashMap<>();
 
