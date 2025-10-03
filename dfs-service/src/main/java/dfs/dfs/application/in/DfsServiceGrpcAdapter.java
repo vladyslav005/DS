@@ -5,8 +5,6 @@ import dfs.dfs.DfsServiceGrpc;
 import dfs.dfs.DfsServiceOuterClass;
 import dfs.dfs.domain.in.DfsService;
 import dfs.dfs.domain.model.DirectoryListing;
-import dfs.extent.ExtentServiceOuterClass;
-import dfs.lock.LockServiceOuterClass;
 import io.grpc.stub.StreamObserver;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,8 +12,6 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.stereotype.Component;
 
 import java.io.FileNotFoundException;
-import java.util.Arrays;
-import java.util.List;
 
 @Component
 @Slf4j

@@ -1,8 +1,6 @@
 package dfs.dfs.application.out;
 
-import dfs.dfs.domain.out.ExtentServicePort;
 import dfs.dfs.domain.out.LockServicePort;
-import dfs.extent.ExtentServiceGrpc;
 import dfs.lock.LockServiceGrpc;
 import dfs.lock.LockServiceOuterClass;
 import io.grpc.ManagedChannel;
@@ -32,7 +30,7 @@ public class LockServiceGrpcAdapter implements LockServicePort {
                         .setLockId(fileName)
                         .setOwnerId(ownerId)
                         .setSequence(sequenceNumber)
-                .build())
+                        .build())
                 .getSuccess();
     }
 
@@ -40,8 +38,8 @@ public class LockServiceGrpcAdapter implements LockServicePort {
     public void releaseLock(String fileName, String ownerId) {
         // noinspection ResultOfMethodCallIgnored
         lockServiceBlockingStub.release(LockServiceOuterClass.ReleaseRequest.newBuilder()
-                        .setLockId(fileName)
-                        .setOwnerId(ownerId)
+                .setLockId(fileName)
+                .setOwnerId(ownerId)
                 .build());
     }
 }

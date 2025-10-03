@@ -39,7 +39,8 @@ public class ExtentGrpcAdapter extends ExtentServiceGrpc.ExtentServiceImplBase {
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
-        }).start();    }
+        }).start();
+    }
 
     @Override
     public void get(ExtentServiceOuterClass.GetRequest request, StreamObserver<ExtentServiceOuterClass.GetResponse> responseObserver) {
@@ -66,5 +67,6 @@ public class ExtentGrpcAdapter extends ExtentServiceGrpc.ExtentServiceImplBase {
             log.error(e.getMessage());
             responseObserver.onNext(ExtentServiceOuterClass.PutResponse.newBuilder().setSuccess(false).build());
         }
-        responseObserver.onCompleted();    }
+        responseObserver.onCompleted();
+    }
 }

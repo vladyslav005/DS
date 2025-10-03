@@ -6,7 +6,6 @@ import dfs.extent.ExtentServiceGrpc;
 import dfs.extent.ExtentServiceOuterClass;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.stereotype.Component;
 
@@ -28,14 +27,14 @@ public class ExtentServiceGrpcAdapter implements ExtentServicePort {
 
     @Override
     public byte[] get(String fileName) {
-         ExtentServiceOuterClass.GetResponse response =
-             extentServiceBlockingStub.get(ExtentServiceOuterClass.GetRequest.newBuilder()
-                .setFileName(fileName)
-                .build());
-         if (!response.hasFileData())
-             return null;
+        ExtentServiceOuterClass.GetResponse response =
+                extentServiceBlockingStub.get(ExtentServiceOuterClass.GetRequest.newBuilder()
+                        .setFileName(fileName)
+                        .build());
+        if (!response.hasFileData())
+            return null;
 
-         return  response.getFileData().toByteArray();
+        return response.getFileData().toByteArray();
     }
 
     @Override

@@ -8,9 +8,9 @@
 
     <!-- Root logger level -->
     <root level="INFO">
-        <appender-ref ref="STDOUT" />
+        <appender-ref ref="STDOUT"/>
     </root>
 
     <!-- Override specific package (your DFS classes) -->
-    <logger name="com.dfs" level="DEBUG" />
+    <logger name="com.dfs" level="DEBUG"/>
 </configuration>
