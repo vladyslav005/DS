@@ -64,10 +64,6 @@ public class LockCacheImpl implements LockCacheService {
 
         LockEntry lockEntry = Optional.of(lockTable.get(lockId))
                 .orElseThrow();
-        if (sequence > lockEntry.getSequence().get()) {
-            log.warn("Ignoring retry {} {}", lockId, sequence);
-            return;
-        }
 
         lockEntry.setStatus(LockEntry.State.ACQUIRING);
 

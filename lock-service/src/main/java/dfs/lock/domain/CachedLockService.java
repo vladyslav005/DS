@@ -77,7 +77,6 @@ public class CachedLockService implements LockService {
         } else {
             log.info("Lock {} released and is now free", lockId);
             lockTable.remove(lockId);
-
         }
     }
 }
