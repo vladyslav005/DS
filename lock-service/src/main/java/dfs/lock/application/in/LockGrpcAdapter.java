@@ -1,4 +1,4 @@
-package dfs.lock.application;
+package dfs.lock.application.in;
 
 import dfs.lock.LockServiceGrpc;
 import dfs.lock.LockServiceOuterClass;
@@ -44,9 +44,9 @@ public class LockGrpcAdapter extends LockServiceGrpc.LockServiceImplBase {
     public void acquire(LockServiceOuterClass.AcquireRequest request,
                         StreamObserver<LockServiceOuterClass.AcquireResponse> responseObserver) {
         try {
-            lockService.acquireLock(request.getLockId(), request.getOwnerId(), request.getSequence());
+            boolean success = lockService.acquireLock(request.getLockId(), request.getOwnerId(), request.getSequence());
             LockServiceOuterClass.AcquireResponse resp = LockServiceOuterClass.AcquireResponse.newBuilder()
-                    .setSuccess(true)
+                    .setSuccess(success)
                     .build();
             responseObserver.onNext(resp);
             responseObserver.onCompleted();
@@ -63,7 +63,7 @@ public class LockGrpcAdapter extends LockServiceGrpc.LockServiceImplBase {
     public void release(LockServiceOuterClass.ReleaseRequest request,
                         StreamObserver<LockServiceOuterClass.ReleaseResponse> responseObserver) {
         try {
-            lockService.releaseLock(request.getLockId(), request.getLockId());
+            lockService.releaseLock(request.getLockId(), request.getOwnerId());
         } catch (InterruptedException e) {
             log.error(e.getMessage());
         }

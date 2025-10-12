@@ -5,10 +5,12 @@ import dfs.lock.LockServiceGrpc;
 import dfs.lock.LockServiceOuterClass;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.stereotype.Component;
 
 @Component
+@Slf4j
 public class LockServiceGrpcAdapter implements LockServicePort {
 
     private final LockServiceGrpc.LockServiceBlockingStub lockServiceBlockingStub;

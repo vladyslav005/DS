@@ -2,23 +2,25 @@ package dfs.lock.domain;
 
 import dfs.lock.domain.in.LockService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Semaphore;
 
-@Component
+@Service
 @Slf4j
 public class SemaphoreLockService implements LockService {
 
     private final ConcurrentHashMap<String, Semaphore> locks = new ConcurrentHashMap<>();
 
     @Override
-    public void acquireLock(String lockId, String ownerId, long sequenceNumber) throws InterruptedException {
+    public boolean acquireLock(String lockId, String ownerId, long sequenceNumber) throws InterruptedException {
         log.info("acquire request {}", lockId);
 
         Semaphore sem = locks.computeIfAbsent(lockId, k -> new Semaphore(1, true));
         sem.acquire();
+
+        return true;
     }
 
     @Override

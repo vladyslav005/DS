@@ -1,9 +1,9 @@
-package dfs.dfs.domain;
+package dfs.dfs.domain.dfsservice;
 
 import dfs.dfs.domain.in.DfsService;
+import dfs.dfs.domain.in.LockCacheService;
 import dfs.dfs.domain.model.DirectoryListing;
 import dfs.dfs.domain.out.ExtentServicePort;
-import dfs.dfs.domain.out.LockServicePort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,10 +19,10 @@ public class DfsServiceImpl implements DfsService {
 
     private final ExtentServicePort extentService;
 
-    private final LockServicePort lockService;
+    private final LockCacheService lockService;
 
     @Autowired
-    public DfsServiceImpl(ExtentServicePort extentService, LockServicePort lockService) {
+    public DfsServiceImpl(ExtentServicePort extentService, LockCacheService lockService) {
         this.extentService = extentService;
         this.lockService = lockService;
     }
@@ -30,7 +30,7 @@ public class DfsServiceImpl implements DfsService {
     @Override
     public DirectoryListing dir(String path) throws FileNotFoundException {
         log.info("dir request: {}", path);
-        List<String> entries;
+        List<String> entries = List.of();
 
         try {
             acquireLock(path);
@@ -44,8 +44,10 @@ public class DfsServiceImpl implements DfsService {
                 throw new FileNotFoundException("Directory not found");
 
             entries = Arrays.asList(new String(dirContent, StandardCharsets.UTF_8).split("\\n"));
+        } catch (Exception e) {
+            log.error(e.getMessage());
         } finally {
-            this.lockService.releaseLock(path, "");
+            releaseLock(path);
         }
 
         return DirectoryListing.builder()
@@ -68,7 +70,7 @@ public class DfsServiceImpl implements DfsService {
         } catch (Exception e) {
             throw new RuntimeException(e);
         } finally {
-            this.lockService.releaseLock(path, "");
+            releaseLock(path);
         }
 
         return success;
@@ -88,7 +90,7 @@ public class DfsServiceImpl implements DfsService {
         } catch (Exception e) {
             throw new RuntimeException(e);
         } finally {
-            this.lockService.releaseLock(path, "");
+            releaseLock(path);
         }
 
         return success;
@@ -111,7 +113,7 @@ public class DfsServiceImpl implements DfsService {
         } catch (Exception e) {
             throw new RuntimeException(e);
         } finally {
-            this.lockService.releaseLock(path, "");
+            releaseLock(path);
         }
 
         return data;
@@ -135,7 +137,7 @@ public class DfsServiceImpl implements DfsService {
         } catch (Exception e) {
             throw new RuntimeException(e);
         } finally {
-            this.lockService.releaseLock(path, "");
+            releaseLock(path);
         }
 
         return success;
@@ -155,15 +157,19 @@ public class DfsServiceImpl implements DfsService {
         } catch (Exception e) {
             throw new RuntimeException(e);
         } finally {
-            this.lockService.releaseLock(path, "");
+            releaseLock(path);
         }
 
         return success;
     }
 
+    private void releaseLock(String path) {
+        this.lockService.releaseLock(path);
+    }
 
-    private void acquireLock(String path) {
-        if (!this.lockService.acquireLock(path, "", 0))
+
+    private void acquireLock(String path) throws InterruptedException {
+        if (!this.lockService.acquireLock(path))
             throw new RuntimeException("Lock acquire failed");
     }
 }
