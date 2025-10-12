@@ -31,7 +31,7 @@ public class CachedLockService implements LockService {
     }
 
     @Override
-    public boolean acquireLock(String lockId, String ownerId, long sequenceNumber) throws InterruptedException {
+    public boolean acquireLock(String lockId, String ownerId, long sequenceNumber) {
         log.info("acquire request {} {} {}", lockId, ownerId, sequenceNumber);
 
         LockEntry lockEntry = lockTable.computeIfAbsent(lockId, k -> LockEntry.builder()
@@ -47,9 +47,7 @@ public class CachedLockService implements LockService {
                     .sequenceNumber(sequenceNumber)
                     .build());
             log.info("Sending revoke to: {}", lockEntry.getOwnerId());
-            threadPool.submit(() -> {
-                lockCacheClientPort.revoke(lockEntry.getOwnerId(), lockId);
-            });
+            threadPool.submit(() -> lockCacheClientPort.revoke(lockEntry.getOwnerId(), lockId));
 
             return false;
         } else {
@@ -61,7 +59,7 @@ public class CachedLockService implements LockService {
     }
 
     @Override
-    public void releaseLock(String lockId, String ownerId) throws InterruptedException {
+    public void releaseLock(String lockId, String ownerId) {
         log.info("release request {} {}", lockId, ownerId);
 
         LockEntry lockEntry = Optional.ofNullable(lockTable.get(lockId)).orElseThrow();

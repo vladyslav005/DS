@@ -45,7 +45,7 @@ public class LockEntry {
         }
     }
 
-    enum State {
+    public enum State {
         FREE,
         ACQUIRING,
         RELEASING,

@@ -28,7 +28,7 @@ public class DfsServiceImpl implements DfsService {
     }
 
     @Override
-    public DirectoryListing dir(String path) throws FileNotFoundException {
+    public DirectoryListing dir(String path) {
         log.info("dir request: {}", path);
         List<String> entries = List.of();
 

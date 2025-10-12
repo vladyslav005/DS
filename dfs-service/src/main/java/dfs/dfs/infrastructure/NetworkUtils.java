@@ -28,7 +28,7 @@ public class NetworkUtils {
 
     private static String fetchPublicIp() {
         try {
-            URL url = new URL("https://api.ipify.org");
+            URL url = new URI("https://api.ipify.org").toURL();
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setConnectTimeout(1500);
             conn.setReadTimeout(1500);
@@ -39,7 +39,7 @@ public class NetworkUtils {
                     return ip;
                 }
             }
-        } catch (Exception e) {
+        } catch (Exception ignored) {
         }
         return null;
     }
@@ -52,7 +52,7 @@ public class NetworkUtils {
                 if (!iface.isUp() || iface.isLoopback()) continue;
 
                 Enumeration<InetAddress> addresses = iface.getInetAddresses();
-                for (int i = 0; addresses.hasMoreElements(); ) {
+                while (addresses.hasMoreElements()) {
                     InetAddress addr = addresses.nextElement();
                     if (addr instanceof Inet4Address && !addr.isLoopbackAddress()) {
                         return addr.getHostAddress();
