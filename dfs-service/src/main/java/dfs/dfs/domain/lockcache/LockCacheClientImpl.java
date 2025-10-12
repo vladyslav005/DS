@@ -5,7 +5,9 @@ import dfs.dfs.domain.out.LockServicePort;
 import dfs.dfs.infrastructure.NetworkUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.ApplicationArguments;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -15,7 +17,8 @@ import java.util.concurrent.Executors;
 
 @Component
 @Slf4j
-public class LockCacheImpl implements LockCacheClient {
+@Primary
+public class LockCacheClientImpl implements LockCacheClient, LockServicePort {
 
     private final ConcurrentHashMap<String, LockEntry> lockTable = new ConcurrentHashMap<>();
 
@@ -26,7 +29,8 @@ public class LockCacheImpl implements LockCacheClient {
     private final ExecutorService threadPool = Executors.newFixedThreadPool(10);
 
     @Autowired
-    public LockCacheImpl(LockServicePort lockServicePort, ApplicationArguments args) {
+    public LockCacheClientImpl(@Qualifier("LockServicePort") LockServicePort lockServicePort,
+                               ApplicationArguments args) {
         String serverPort = args.getSourceArgs()[0];
 
         this.serverName = NetworkUtils.getBestIp() + ":" + serverPort;
@@ -68,18 +72,24 @@ public class LockCacheImpl implements LockCacheClient {
         lockEntry.setStatus(LockEntry.State.ACQUIRING);
 
         this.threadPool.submit(() -> {
-            boolean status = this.lockServicePort.acquireLock(lockEntry.getLockId(), serverName,
-                    lockEntry.getSequence().get());
-            if (status) {
-                lockEntry.getFreeSignal().release();
+            boolean status = false;
+            try {
+                status = this.lockServicePort.acquireLock(lockEntry.getLockId(), serverName,
+                        lockEntry.getSequence().get());
+            } catch (InterruptedException e) {
+                log.error("retry lock interrupted");
             }
+
+            if (status)
+                lockEntry.getFreeSignal().release();
         });
     }
 
     @Override
-    public boolean acquireLock(String fileName) throws InterruptedException {
-        boolean status;
+    public boolean acquireLock(String fileName, String ig1, long ig2) throws InterruptedException {
         log.info("acquireLock fileName:{}", fileName);
+
+        boolean status;
         LockEntry lockEntry = lockTable.computeIfAbsent(fileName, k -> LockEntry.builder()
                 .lockId(fileName)
                 .ownerId(serverName)
@@ -101,12 +111,14 @@ public class LockCacheImpl implements LockCacheClient {
             lockEntry.getMutex().acquire();
             lockEntry.setStatus(LockEntry.State.LOCKED);
         }
+
         return true;
     }
 
     @Override
-    public void releaseLock(String lockId) {
+    public void releaseLock(String lockId, String ownerId) {
         log.info("release lockId:{}", lockId);
+
         LockEntry lockEntry = Optional.ofNullable(lockTable.get(lockId))
                 .orElseThrow();
         lockEntry.getMutex().release();

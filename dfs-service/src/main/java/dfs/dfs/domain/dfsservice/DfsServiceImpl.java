@@ -1,9 +1,9 @@
 package dfs.dfs.domain.dfsservice;
 
 import dfs.dfs.domain.in.DfsService;
-import dfs.dfs.domain.in.LockCacheClient;
 import dfs.dfs.domain.model.DirectoryListing;
 import dfs.dfs.domain.out.ExtentServicePort;
+import dfs.dfs.domain.out.LockServicePort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -19,10 +19,10 @@ public class DfsServiceImpl implements DfsService {
 
     private final ExtentServicePort extentService;
 
-    private final LockCacheClient lockService;
+    private final LockServicePort lockService;
 
     @Autowired
-    public DfsServiceImpl(ExtentServicePort extentService, LockCacheClient lockService) {
+    public DfsServiceImpl(ExtentServicePort extentService, LockServicePort lockService) {
         this.extentService = extentService;
         this.lockService = lockService;
     }
@@ -164,12 +164,12 @@ public class DfsServiceImpl implements DfsService {
     }
 
     private void releaseLock(String path) {
-        this.lockService.releaseLock(path);
+        this.lockService.releaseLock(path, null);
     }
 
 
     private void acquireLock(String path) throws InterruptedException {
-        if (!this.lockService.acquireLock(path))
+        if (!this.lockService.acquireLock(path, null, -1))
             throw new RuntimeException("Lock acquire failed");
     }
 }

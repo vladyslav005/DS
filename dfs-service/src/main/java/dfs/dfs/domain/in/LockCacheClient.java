@@ -6,7 +6,4 @@ public interface LockCacheClient {
 
     void retry(String lockId, long sequence);
 
-    boolean acquireLock(String fileName) throws InterruptedException;
-
-    void releaseLock(String fileName);
 }

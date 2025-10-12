@@ -1,4 +1,4 @@
-package dfs.lock.domain;
+package dfs.lock.domain.lockservice;
 
 import dfs.lock.domain.in.LockService;
 import dfs.lock.domain.model.LockEntry;

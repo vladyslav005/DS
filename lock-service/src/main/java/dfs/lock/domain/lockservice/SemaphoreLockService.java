@@ -1,4 +1,4 @@
-package dfs.lock.domain;
+package dfs.lock.domain.lockservice;
 
 import dfs.lock.domain.in.LockService;
 import lombok.extern.slf4j.Slf4j;

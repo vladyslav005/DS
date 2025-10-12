@@ -6,6 +6,7 @@ import dfs.dfs.LockCacheServiceOuterClass;
 import dfs.lock.domain.out.LockCacheClientPort;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+import jakarta.annotation.PreDestroy;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -47,6 +48,14 @@ public class LockCacheClientGrpcAdapter implements LockCacheClientPort {
                     .build();
 
             return LockCacheServiceGrpc.newBlockingStub(channel);
+        });
+    }
+
+    @PreDestroy
+    private void shutdown() {
+        stubs.forEach((ownerId, stub) -> {
+            if (stub.getChannel() instanceof ManagedChannel)
+                ((ManagedChannel) stub.getChannel()).shutdown();
         });
     }
 }

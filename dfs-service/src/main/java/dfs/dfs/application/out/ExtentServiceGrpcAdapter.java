@@ -6,6 +6,7 @@ import dfs.extent.ExtentServiceGrpc;
 import dfs.extent.ExtentServiceOuterClass;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
+import jakarta.annotation.PreDestroy;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.stereotype.Component;
 
@@ -14,15 +15,22 @@ public class ExtentServiceGrpcAdapter implements ExtentServicePort {
 
     private final ExtentServiceGrpc.ExtentServiceBlockingStub extentServiceBlockingStub;
 
+    private final ManagedChannel channel;
+
     public ExtentServiceGrpcAdapter(ApplicationArguments args) {
         String[] extentServiceSocket = args.getSourceArgs()[1].split(":");
 
-        ManagedChannel channel = ManagedChannelBuilder
+        this.channel = ManagedChannelBuilder
                 .forAddress(extentServiceSocket[0], Integer.parseInt(extentServiceSocket[1]))
                 .usePlaintext()
                 .build();
 
         this.extentServiceBlockingStub = ExtentServiceGrpc.newBlockingStub(channel);
+    }
+
+    @PreDestroy
+    private void shutdown() {
+        this.channel.shutdown();
     }
 
     @Override
