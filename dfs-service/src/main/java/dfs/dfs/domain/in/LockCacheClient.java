@@ -1,6 +1,6 @@
 package dfs.dfs.domain.in;
 
-public interface LockCacheService {
+public interface LockCacheClient {
 
     void revoke(String lockId);
 

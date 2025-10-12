@@ -1,7 +1,7 @@
 package dfs.dfs.domain.dfsservice;
 
 import dfs.dfs.domain.in.DfsService;
-import dfs.dfs.domain.in.LockCacheService;
+import dfs.dfs.domain.in.LockCacheClient;
 import dfs.dfs.domain.model.DirectoryListing;
 import dfs.dfs.domain.out.ExtentServicePort;
 import lombok.extern.slf4j.Slf4j;
@@ -19,10 +19,10 @@ public class DfsServiceImpl implements DfsService {
 
     private final ExtentServicePort extentService;
 
-    private final LockCacheService lockService;
+    private final LockCacheClient lockService;
 
     @Autowired
-    public DfsServiceImpl(ExtentServicePort extentService, LockCacheService lockService) {
+    public DfsServiceImpl(ExtentServicePort extentService, LockCacheClient lockService) {
         this.extentService = extentService;
         this.lockService = lockService;
     }

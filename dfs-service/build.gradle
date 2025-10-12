@@ -10,8 +10,7 @@ repositories {
 }
 
 dependencies {
-    implementation project(":lock-service")
-    implementation project(":extent-service")
+    implementation project(":grpc-contracts")
 }
 
 test {

@@ -1,6 +1,6 @@
 package dfs.dfs.domain.lockcache;
 
-import dfs.dfs.domain.in.LockCacheService;
+import dfs.dfs.domain.in.LockCacheClient;
 import dfs.dfs.domain.out.LockServicePort;
 import dfs.dfs.infrastructure.NetworkUtils;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +15,7 @@ import java.util.concurrent.Executors;
 
 @Component
 @Slf4j
-public class LockCacheImpl implements LockCacheService {
+public class LockCacheImpl implements LockCacheClient {
 
     private final ConcurrentHashMap<String, LockEntry> lockTable = new ConcurrentHashMap<>();
 
